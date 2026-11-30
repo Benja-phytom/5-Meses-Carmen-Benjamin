@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5 Meses • Para mi Carmín</title>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #09070d;
+      --bg-surface: rgba(29, 21, 35, 0.84);
+      --pastel-pink: #ffb7c5;
+      --pastel-light: #ffd6e0;
+      --champagne: #f5d7b8;
+      --gold-glow: rgba(245, 215, 184, 0.35);
+      --text-main: #fdf8fa;
+      --text-soft: #e5d4dd;
+      --paper: #fff9fb;
+      --ink: #2b1d24;
+      --dark-color: #000;
+    }
+
+    *,
+    *::after,
+    *::before {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(255, 183, 197, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 32%, rgba(245, 215, 184, 0.14), transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(255, 183, 197, 0.16), transparent 50%);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    #particlesCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at center, #1d1323 0%, #07050a 100%);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .lock-screen.unlocked {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .lock-card {
+      background: rgba(30, 22, 36, 0.92);
+      border: 1px solid rgba(255, 183, 197, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 30px;
+      padding: 2.6rem 2rem;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.8), 0 0 45px rgba(255, 183, 197, 0.18);
+    }
+
+    .lock-icon {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 1.2rem;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 183, 197, 0.28), rgba(245, 215, 184, 0.18));
+      border: 1px solid rgba(255, 183, 197, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.85rem;
+    }
+
+    .lock-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--pastel-light);
+      margin-bottom: 0.6rem;
+    }
+
+    .lock-card p {
+      font-size: 1rem;
+      color: var(--text-soft);
+      margin-bottom: 1.5rem;
+    }
+
+    .pass-input {
+      width: 100%;
+      background: rgba(11, 9, 14, 0.75);
+      border: 1px solid rgba(255, 183, 197, 0.45);
+      border-radius: 16px;
+      padding: 15px;
+      color: var(--pastel-light);
+      font-size: 1.35rem;
+      text-align: center;
+      letter-spacing: 8px;
+      font-weight: 700;
+      outline: none;
+      margin-bottom: 1.2rem;
+    }
+
+    .unlock-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #ffb7c5 0%, #f497b6 50%, #f5d7b8 100%);
+      color: #24111a;
+      border: none;
+      padding: 15px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 1.02rem;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(255, 183, 197, 0.4);
+      transition: transform 0.2s ease;
+    }
+
+    .unlock-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .error-msg {
+      color: #ff8fa3;
+      font-size: 0.95rem;
+      margin-top: 0.9rem;
+      min-height: 22px;
+      font-weight: 600;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.35s ease; }
+    .main-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    .floating-miss-btn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: linear-gradient(135deg, #ffb7c5 0%, #f497b6 50%, #f5d7b8 100%);
+      color: #24111a;
+      border: none;
+      padding: 13px 20px;
+      border-radius: 50px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 90;
+      box-shadow: 0 12px 30px rgba(255, 183, 197, 0.45);
+      transition: transform 0.2s ease;
+    }
+
+    .floating-miss-btn:hover {
+      transform: scale(1.04);
+    }
+
+    .hero {
+      text-align: center;
+      padding: 4.2rem 1.4rem 2.4rem;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 183, 197, 0.14);
+      color: var(--pastel-light);
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      margin-bottom: 1.2rem;
+      border: 1px solid rgba(255, 183, 197, 0.42);
+    }
+
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.7rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 0.8rem;
+      color: #fff;
+    }
+
+    .highlight {
+      display: block;
+      background: linear-gradient(135deg, #ffd6e0 0%, #ffb7c5 50%, #f5d7b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-style: italic;
+      font-size: 3.3rem;
+    }
+
+    .subtitle {
+      color: var(--text-soft);
+      font-size: 1.05rem;
+      max-width: 460px;
+      margin: 0 auto 2.1rem;
+      font-weight: 400;
+    }
+
+    .countdown-box {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      max-width: 430px;
+      margin: 0 auto;
+    }
+
+    .time-unit {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 183, 197, 0.32);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 15px 10px;
+      flex: 1;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .time-unit span {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--pastel-pink);
+      line-height: 1.1;
+    }
+
+    .time-unit .unit-label {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--champagne);
+      letter-spacing: 0.5px;
+    }
+
+    .container {
+      max-width: 610px;
+      margin: 0 auto;
+      padding: 0 1.2rem 5.8rem;
+    }
+
+    .section { margin-top: 3.2rem; }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      color: var(--pastel-light);
+      margin-bottom: 1.1rem;
+    }
+    .garden-stage {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      border-radius: 26px;
+      overflow: hidden;
+      background-color: var(--dark-color);
+      border: 1px solid rgba(255, 183, 197, 0.42);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 35px rgba(255, 183, 197, 0.12);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      perspective: 1000px;
+    }
+
+    .garden-stage.garden-waiting .flower__line {
+      height: 0 !important;
+      opacity: 0;
+    }
+
+    .garden-stage.garden-waiting .flower__leafs,
+    .garden-stage.garden-waiting .flower__line__leaf,
+    .garden-stage.garden-waiting .flower__grass__leaf,
+    .garden-stage.garden-waiting .grow-ans,
+    .garden-stage.garden-waiting .growing-grass,
+    .garden-stage.garden-waiting .message {
+      opacity: 0 !important;
+      transform: scale(0) !important;
+      animation: none !important;
+    }
+
+    .garden-stage.fullscreen-mode {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      border-radius: 0;
+      z-index: 500;
+      border: none;
+    }
+
+    .garden-toggle-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 200;
+      background: rgba(29, 21, 35, 0.88);
+      color: var(--pastel-light);
+      border: 1px solid rgba(255, 183, 197, 0.5);
+      padding: 10px 16px;
+      border-radius: 22px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .garden-stage .night {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 100%;
+      filter: blur(0.1vmin);
+      background-image:
+        radial-gradient(ellipse at top, transparent 0%, var(--dark-color)),
+        radial-gradient(ellipse at bottom, var(--dark-color), rgba(145, 233, 255, 0.2)),
+        repeating-linear-gradient(220deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 19px, transparent 19px, transparent 22px),
+        repeating-linear-gradient(189deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 19px, transparent 19px, transparent 22px),
+        repeating-linear-gradient(148deg, rgb(0, 0, 0) 0px, rgb(0, 0, 0) 19px, transparent 19px, transparent 22px),
+        linear-gradient(90deg, rgb(21, 255, 0), rgb(240, 240, 240));
+    }
+
+    .garden-stage .flowers {
+      position: relative;
+      transform: scale(0.55);
+      transform-origin: bottom center;
+      bottom: 24px;
+    }
+
+    .garden-stage.fullscreen-mode .flowers {
+      transform: scale(0.85);
+      bottom: 40px;
+    }
+
+    .garden-stage .flower {
+      position: absolute;
+      bottom: 10vmin;
+      transform-origin: bottom center;
+      z-index: 10;
+      --fl-speed: 0.9s;
+    }
+
+    .garden-stage .message {
+      background: linear-gradient(135deg, #ffe600 0%, #ffd000 100%);
+      color: #161005;
+      bottom: 18px;
+      font-family: "Poppins", sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      padding: 9px 20px;
+      border-radius: 14px;
+      position: absolute;
+      z-index: 150;
+      box-shadow: 0 8px 24px rgba(252, 231, 0, 0.35);
+      opacity: 0;
+      animation: fadeIn 1s ease forwards;
+      animation-delay: 1.8s;
+    }
+
+    .garden-stage.fullscreen-mode .message {
+      bottom: 45px;
+      font-size: 34px;
+    }
+
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .garden-stage .flower--1 { animation: moving-flower-1 4s ease-in-out infinite; }
+    .garden-stage .flower--1 .flower__line { height: 70vmin; animation-delay: 0.1s; }
+    .garden-stage .flower--1 .flower__line__leaf--1 { animation: blooming-leaf-right var(--fl-speed) 1.1s backwards; }
+    .garden-stage .flower--1 .flower__line__leaf--2 { animation: blooming-leaf-right var(--fl-speed) 0.95s backwards; }
+    .garden-stage .flower--1 .flower__line__leaf--3 { animation: blooming-leaf-left var(--fl-speed) 0.8s backwards; }
+    .garden-stage .flower--1 .flower__line__leaf--4 { animation: blooming-leaf-left var(--fl-speed) 0.65s backwards; }
+    .garden-stage .flower--1 .flower__line__leaf--5 { animation: blooming-leaf-right var(--fl-speed) 1.25s backwards; }
+    .garden-stage .flower--1 .flower__line__leaf--6 { animation: blooming-leaf-left var(--fl-speed) 1.4s backwards; }
+
+    .garden-stage .flower--2 { left: 50%; transform: rotate(20deg); animation: moving-flower-2 4s ease-in-out infinite; }
+    .garden-stage .flower--2 .flower__line { height: 60vmin; animation-delay: 0.3s; }
+    .garden-stage .flower--2 .flower__line__leaf--1 { animation: blooming-leaf-right var(--fl-speed) 1.3s backwards; }
+    .garden-stage .flower--2 .flower__line__leaf--2 { animation: blooming-leaf-right var(--fl-speed) 1.15s backwards; }
+    .garden-stage .flower--2 .flower__line__leaf--3 { animation: blooming-leaf-left var(--fl-speed) 1s backwards; }
+    .garden-stage .flower--2 .flower__line__leaf--4 { animation: blooming-leaf-left var(--fl-speed) 0.85s backwards; }
+
+    .garden-stage .flower--3 { left: 50%; transform: rotate(-15deg); animation: moving-flower-3 4s ease-in-out infinite; }
+    .garden-stage .flower--3 .flower__line { animation-delay: 0.5s; }
+    .garden-stage .flower--3 .flower__line__leaf--1 { animation: blooming-leaf-right var(--fl-speed) 1.6s backwards; }
+    .garden-stage .flower--3 .flower__line__leaf--2 { animation: blooming-leaf-right var(--fl-speed) 1.45s backwards; }
+    .garden-stage .flower--3 .flower__line__leaf--3 { animation: blooming-leaf-left var(--fl-speed) 1.3s backwards; }
+    .garden-stage .flower--3 .flower__line__leaf--4 { animation: blooming-leaf-left var(--fl-speed) 1.15s backwards; }
+
+    .garden-stage .flower__leafs { position: relative; animation: blooming-flower 1.6s ease-out backwards; }
+    .garden-stage .flower__leafs--1 { animation-delay: 0.85s; }
+    .garden-stage .flower__leafs--2 { animation-delay: 1.05s; }
+    .garden-stage .flower__leafs--3 { animation-delay: 1.25s; }
+
+    .garden-stage .flower__leafs::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate(-50%, -100%);
+      width: 8vmin;
+      height: 8vmin;
+      background-color: #1aaa15;
+      filter: blur(10vmin);
+    }
+
+    .garden-stage .flower__leaf {
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      width: 8vmin;
+      height: 11vmin;
+      border-radius: 51% 49% 47% 53%/44% 45% 55% 69%;
+      background-color: #1aaa15;
+      background-image: linear-gradient(to top, #fce700, #fce700);
+      transform-origin: bottom center;
+      opacity: 0.9;
+      box-shadow: inset 0 0 2vmin rgba(255, 255, 255, 0.5);
+    }
+    .garden-stage .flower__leaf--1 { transform: translate(-10%, 1%) rotateY(40deg) rotateX(-50deg); }
+    .garden-stage .flower__leaf--2 { transform: translate(-50%, -4%) rotateX(40deg); }
+    .garden-stage .flower__leaf--3 { transform: translate(-90%, 0%) rotateY(45deg) rotateX(50deg); }
+    .garden-stage .flower__leaf--4 {
+      width: 8vmin;
+      height: 8vmin;
+      transform-origin: bottom left;
+      border-radius: 4vmin 10vmin 4vmin 4vmin;
+      transform: translate(0%, 18%) rotateX(70deg) rotate(-43deg);
+      background-image: linear-gradient(to top, #fce700, #fce700);
+      z-index: 1;
+      opacity: 0.8;
+    }
+
+    .garden-stage .flower__white-circle {
+      position: absolute;
+      left: -3.5vmin;
+      top: -3vmin;
+      width: 9vmin;
+      height: 4vmin;
+      border-radius: 50%;
+      background-color: #ffffff;
+    }
+
+    .garden-stage .flower__white-circle::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      width: 60%;
+      height: 60%;
+      border-radius: inherit;
+      background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.03) 0px, rgba(0, 0, 0, 0.03) 1px, transparent 1px, transparent 12px),
+        linear-gradient(90deg, rgb(190, 133, 0), rgb(190, 133, 0));
+    }
+
+    .garden-stage .flower__line {
+      height: 55vmin;
+      width: 1.5vmin;
+      background-image: linear-gradient(to left, rgba(0, 0, 0, 0.2), transparent, rgba(255, 255, 255, 0.2)),
+        linear-gradient(to top, transparent 10%, #064600, #064600);
+      box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.5);
+      animation: grow-flower-tree 1.8s ease-out backwards;
+    }
+
+    .garden-stage .flower__line__leaf {
+      --w: 7vmin;
+      --h: calc(var(--w) + 2vmin);
+      position: absolute;
+      top: 20%;
+      left: 90%;
+      width: var(--w);
+      height: var(--h);
+      border-top-right-radius: var(--h);
+      border-bottom-left-radius: var(--h);
+      background-image: linear-gradient(to top, rgba(20, 122, 20, 0.4), #1aaa15);
+    }
+    .garden-stage .flower__line__leaf--1 { transform: rotate(70deg) rotateY(30deg); }
+    .garden-stage .flower__line__leaf--2 { top: 45%; transform: rotate(70deg) rotateY(30deg); }
+    .garden-stage .flower__line__leaf--3,
+    .garden-stage .flower__line__leaf--4,
+    .garden-stage .flower__line__leaf--6 {
+      border-top-right-radius: 0;
+      border-bottom-left-radius: 0;
+      border-top-left-radius: var(--h);
+      border-bottom-right-radius: var(--h);
+      left: -460%;
+      top: 12%;
+      transform: rotate(-70deg) rotateY(30deg);
+    }
+    .garden-stage .flower__line__leaf--4 { top: 40%; }
+    .garden-stage .flower__line__leaf--5 { top: 0; transform-origin: left; transform: rotate(70deg) rotateY(30deg) scale(0.6); }
+    .garden-stage .flower__line__leaf--6 { top: -2%; left: -450%; transform-origin: right; transform: rotate(-70deg) rotateY(30deg) scale(0.6); }
+
+    .garden-stage .flower__light {
+      position: absolute;
+      bottom: 0vmin;
+      width: 1vmin;
+      height: 1vmin;
+      background-color: rgb(255, 251, 0);
+      border-radius: 50%;
+      filter: blur(0.2vmin);
+      animation: light-ans 4s linear infinite backwards;
+    }
+    .garden-stage .flower__light:nth-child(odd) { background-color: #fce700; }
+    .garden-stage .flower__light--1 { left: -2vmin; animation-delay: 1s; }
+    .garden-stage .flower__light--2 { left: 3vmin; animation-delay: 0.5s; }
+    .garden-stage .flower__light--3 { left: -6vmin; animation-delay: 0.3s; }
+    .garden-stage .flower__light--4 { left: 6vmin; animation-delay: 0.9s; }
+    .garden-stage .flower__light--5 { left: -1vmin; animation-delay: 1.5s; }
+    .garden-stage .flower__light--6 { left: -4vmin; animation-delay: 3s; }
+    .garden-stage .flower__light--7 { left: 3vmin; animation-delay: 2s; }
+    .garden-stage .flower__light--8 { left: -6vmin; animation-delay: 3.5s; }
+
+    .garden-stage .flower__grass {
+      --c: #00b815;
+      --line-w: 1.5vmin;
+      position: absolute;
+      bottom: 12vmin;
+      left: -7vmin;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      z-index: 20;
+      transform-origin: bottom center;
+      transform: rotate(-48deg) rotateY(40deg);
+    }
+    .garden-stage .flower__grass--1 { animation: moving-grass 2s linear infinite; }
+    .garden-stage .flower__grass--2 {
+      left: 2vmin;
+      bottom: 10vmin;
+      transform: scale(0.5) rotate(75deg) rotateX(10deg) rotateY(-200deg);
+      opacity: 0.8;
+      z-index: 0;
+      animation: moving-grass--2 1.5s linear infinite;
+    }
+    .garden-stage .flower__grass--top {
+      width: 7vmin;
+      height: 10vmin;
+      border-top-right-radius: 100%;
+      border-right: var(--line-w) solid var(--c);
+      transform-origin: bottom center;
+      transform: rotate(-2deg);
+    }
+    .garden-stage .flower__grass--bottom {
+      margin-top: -2px;
+      width: var(--line-w);
+      height: 25vmin;
+      background-image: linear-gradient(to top, transparent, var(--c));
+    }
+    .garden-stage .flower__grass__leaf {
+      --size: 10vmin;
+      position: absolute;
+      width: calc(var(--size) * 2.1);
+      height: var(--size);
+      border-top-left-radius: var(--size);
+      border-top-right-radius: var(--size);
+      background-image: linear-gradient(to top, transparent, transparent 30%, var(--c));
+      z-index: 100;
+    }
+    .garden-stage .flower__grass__leaf--1 { top: -6%; left: 30%; --size: 6vmin; transform: rotate(-20deg); animation: growing-grass-ans--1 1.4s 1.2s backwards; }
+    .garden-stage .flower__grass__leaf--2 { top: -5%; left: -110%; --size: 6vmin; transform: rotate(10deg); animation: growing-grass-ans--2 1.4s 1.1s linear backwards; }
+    .garden-stage .flower__grass__leaf--3 { top: 5%; left: 60%; --size: 8vmin; transform: rotate(-18deg) rotateX(-20deg); animation: growing-grass-ans--3 1.4s 1s linear backwards; }
+    .garden-stage .flower__grass__leaf--4 { top: 6%; left: -135%; --size: 8vmin; transform: rotate(2deg); animation: growing-grass-ans--4 1.4s 0.9s linear backwards; }
+    .garden-stage .flower__grass__leaf--5 { top: 20%; left: 60%; --size: 10vmin; transform: rotate(-24deg) rotateX(-20deg); animation: growing-grass-ans--5 1.4s 0.8s linear backwards; }
+    .garden-stage .flower__grass__leaf--6 { top: 22%; left: -180%; --size: 10vmin; transform: rotate(10deg); animation: growing-grass-ans--6 1.4s 0.7s linear backwards; }
+    .garden-stage .flower__grass__leaf--7 { top: 39%; left: 70%; --size: 10vmin; transform: rotate(-10deg); animation: growing-grass-ans--7 1.4s 0.6s linear backwards; }
+    .garden-stage .flower__grass__leaf--8 { top: 40%; left: -215%; --size: 11vmin; transform: rotate(10deg); animation: growing-grass-ans--8 1.4s 0.5s linear backwards; }
+
+    .garden-stage .flower__grass__overlay {
+      position: absolute;
+      top: -10%;
+      right: 0%;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      filter: blur(1.5vmin);
+      z-index: 100;
+    }
+
+    .garden-stage .flower__g-long {
+      --w: 2vmin;
+      --h: 6vmin;
+      --c: #1aaa15;
+      position: absolute;
+      bottom: 10vmin;
+      left: -3vmin;
+      transform-origin: bottom center;
+      transform: rotate(-30deg) rotateY(-20deg);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      animation: flower-g-long-ans 3s linear infinite;
+    }
+    .garden-stage .flower__g-long__top {
+      top: calc(var(--h) * -1);
+      width: calc(var(--w) + 1vmin);
+      height: var(--h);
+      border-top-right-radius: 100%;
+      border-right: 0.7vmin solid var(--c);
+      transform: translate(-0.7vmin, 1vmin);
+    }
+    .garden-stage .flower__g-long__bottom {
+      width: var(--w);
+      height: 50vmin;
+      transform-origin: bottom center;
+      background-image: linear-gradient(to top, transparent 30%, var(--c));
+      clip-path: polygon(35% 0, 65% 1%, 100% 100%, 0% 100%);
+    }
+
+    .garden-stage .flower__g-right {
+      position: absolute;
+      bottom: 6vmin;
+      left: -2vmin;
+      transform-origin: bottom left;
+      transform: rotate(20deg);
+    }
+    .garden-stage .flower__g-right .leaf {
+      width: 30vmin;
+      height: 50vmin;
+      border-top-left-radius: 100%;
+      border-left: 2vmin solid #00b815;
+      background-image: linear-gradient(to bottom, transparent, var(--dark-color) 60%);
+    }
+    .garden-stage .flower__g-right--1 { animation: flower-g-right-ans 2.5s linear infinite; }
+    .garden-stage .flower__g-right--2 { left: 5vmin; transform: rotateY(-180deg); animation: flower-g-right-ans--2 3s linear infinite; }
+    .garden-stage .flower__g-right--2 .leaf { height: 75vmin; filter: blur(0.3vmin); opacity: 0.8; }
+
+    .garden-stage .flower__g-front {
+      position: absolute;
+      bottom: 6vmin;
+      left: 2.5vmin;
+      z-index: 100;
+      transform-origin: bottom center;
+      transform: rotate(-28deg) rotateY(30deg) scale(1.04);
+      animation: flower__g-front-ans 2s linear infinite;
+    }
+    .garden-stage .flower__g-front__line {
+      width: 0.3vmin;
+      height: 20vmin;
+      background-image: linear-gradient(to top, transparent, #00b815, transparent 100%);
+      position: relative;
+    }
+    .garden-stage .flower__g-front__leaf-wrapper {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: bottom left;
+      transform: rotate(10deg);
+    }
+    .garden-stage .flower__g-front__leaf-wrapper:nth-child(even) { left: 0vmin; transform: rotateY(-180deg) rotate(5deg); }
+    .garden-stage .flower__g-front__leaf {
+      width: 10vmin;
+      height: 10vmin;
+      border-radius: 100% 0% 0% 100%/100% 100% 0% 0%;
+      background-image: linear-gradient(to bottom left, transparent, var(--dark-color)),
+        linear-gradient(to bottom right, #00b815 50%, transparent 50%, transparent);
+    }
+
+    .garden-stage .flower__g-fr {
+      position: absolute;
+      bottom: -4vmin;
+      left: 0;
+      transform-origin: bottom left;
+      z-index: 10;
+      animation: flower__g-fr-ans 2s linear infinite;
+    }
+    .garden-stage .flower__g-fr .leaf {
+      width: 30vmin;
+      height: 50vmin;
+      border-top-left-radius: 100%;
+      border-left: 2vmin solid #00b815;
+    }
+    .garden-stage .flower__g-fr__leaf {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 10vmin;
+      height: 10vmin;
+      border-radius: 100% 0% 0% 100%/100% 100% 0% 0%;
+      background-image: linear-gradient(to bottom left, transparent, var(--dark-color) 98%),
+        linear-gradient(to bottom right, #00b815 45%, transparent 50%, transparent);
+    }
+
+    .garden-stage .long-g {
+      position: absolute;
+      bottom: 25vmin;
+      left: -42vmin;
+      transform-origin: bottom left;
+    }
+    .garden-stage .long-g--1 { bottom: 0vmin; transform: scale(0.8) rotate(-5deg); }
+    .garden-stage .long-g--2, .garden-stage .long-g--3 { bottom: -3vmin; left: -35vmin; transform: scale(0.6) rotateX(60deg); }
+    .garden-stage .long-g--3 { left: -17vmin; bottom: 0vmin; }
+    .garden-stage .long-g--4 { left: 25vmin; bottom: -3vmin; transform: scale(0.6) rotateX(60deg); }
+    .garden-stage .long-g--5 { left: 42vmin; bottom: 0vmin; transform: scale(0.8) rotate(2deg); }
+    .garden-stage .long-g--6 { left: 0vmin; bottom: -20vmin; z-index: 100; filter: blur(0.3vmin); transform: scale(0.8) rotate(2deg); }
+    .garden-stage .long-g--7 { left: 35vmin; bottom: 20vmin; z-index: -1; filter: blur(0.3vmin); transform: scale(0.6) rotate(2deg); opacity: 0.7; }
+
+    .garden-stage .long-g .leaf {
+      --w: 15vmin;
+      --h: 40vmin;
+      --c: #1aaa15;
+      position: absolute;
+      bottom: 0;
+      width: var(--w);
+      height: var(--h);
+      border-top-left-radius: 100%;
+      border-left: 2vmin solid var(--c);
+      transform-origin: bottom center;
+    }
+    .garden-stage .long-g .leaf--0 { left: 2vmin; animation: leaf-ans-1 4s linear infinite; }
+    .garden-stage .long-g .leaf--1 { --w: 5vmin; --h: 60vmin; animation: leaf-ans-1 4s linear infinite; }
+    .garden-stage .long-g .leaf--2 { --w: 10vmin; --h: 40vmin; left: -0.5vmin; bottom: 5vmin; transform-origin: bottom left; transform: rotateY(-180deg); animation: leaf-ans-2 3s linear infinite; }
+    .garden-stage .long-g .leaf--3 { --w: 5vmin; --h: 30vmin; left: -1vmin; bottom: 3.2vmin; transform-origin: bottom left; transform: rotate(-10deg) rotateY(-180deg); animation: leaf-ans-3 3s linear infinite; }
+
+    .garden-stage .grow-ans { animation: grow-ans 1.4s var(--d) backwards; }
+    .garden-stage .growing-grass { animation: growing-grass-ans 0.9s 0.6s backwards; }
+
+    @keyframes leaf-ans-1 { 0%, 100% { transform: rotate(-5deg) scale(1); } 50% { transform: rotate(5deg) scale(1.1); } }
+    @keyframes leaf-ans-2 { 0%, 100% { transform: rotateY(-180deg) rotate(5deg); } 50% { transform: rotateY(-180deg) rotate(0deg) scale(1.1); } }
+    @keyframes leaf-ans-3 { 0%, 100% { transform: rotate(-10deg) rotateY(-180deg); } 50% { transform: rotate(-20deg) rotateY(-180deg); } }
+    @keyframes grow-ans { 0% { transform: scale(0); opacity: 0; } }
+    @keyframes growing-grass-ans { 0% { transform: scale(0); } }
+    @keyframes light-ans {
+      0% { opacity: 0; transform: translateY(0vmin); }
+      25% { opacity: 1; transform: translateY(-5vmin) translateX(-2vmin); }
+      50% { opacity: 1; transform: translateY(-15vmin) translateX(2vmin); filter: blur(0.2vmin); }
+      75% { transform: translateY(-20vmin) translateX(-2vmin); filter: blur(0.2vmin); }
+      100% { transform: translateY(-30vmin); opacity: 0; filter: blur(1vmin); }
+    }
+    @keyframes moving-flower-1 { 0%, 100% { transform: rotate(2deg); } 50% { transform: rotate(-2deg); } }
+    @keyframes moving-flower-2 { 0%, 100% { transform: rotate(18deg); } 50% { transform: rotate(14deg); } }
+    @keyframes moving-flower-3 { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(-20deg) rotateY(-10deg); } }
+    @keyframes blooming-leaf-right { 0% { transform-origin: left; transform: rotate(70deg) rotateY(30deg) scale(0); } }
+    @keyframes blooming-leaf-left { 0% { transform-origin: right; transform: rotate(-70deg) rotateY(30deg) scale(0); } }
+    @keyframes grow-flower-tree { 0% { height: 0; border-radius: 1vmin; } }
+    @keyframes blooming-flower { 0% { transform: scale(0); } }
+    @keyframes moving-grass { 0%, 100% { transform: rotate(-48deg) rotateY(40deg); } 50% { transform: rotate(-50deg) rotateY(40deg); } }
+    @keyframes moving-grass--2 { 0%, 100% { transform: scale(0.5) rotate(75deg) rotateX(10deg) rotateY(-200deg); } 50% { transform: scale(0.5) rotate(79deg) rotateX(10deg) rotateY(-200deg); } }
+    @keyframes flower-g-long-ans { 0%, 100% { transform: rotate(-30deg) rotateY(-20deg); } 50% { transform: rotate(-32deg) rotateY(-20deg); } }
+    @keyframes flower-g-right-ans { 0%, 100% { transform: rotate(20deg); } 50% { transform: rotate(24deg) rotateX(-20deg); } }
+    @keyframes flower-g-right-ans--2 { 0%, 100% { transform: rotateY(-180deg) rotate(0deg) rotateX(-20deg); } 50% { transform: rotateY(-180deg) rotate(6deg) rotateX(-20deg); } }
+    @keyframes flower__g-front-ans { 0%, 100% { transform: rotate(-28deg) rotateY(30deg) scale(1.04); } 50% { transform: rotate(-35deg) rotateY(40deg) scale(1.04); } }
+    @keyframes flower__g-fr-ans { 0%, 100% { transform: rotate(2deg); } 50% { transform: rotate(4deg); } }
+    .player-card {
+      background: linear-gradient(145deg, rgba(46, 28, 44, 0.9), rgba(22, 16, 29, 0.94));
+      border: 1px solid rgba(255, 183, 197, 0.42);
+      backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 1.4rem;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .player-cover {
+      width: 74px;
+      height: 74px;
+      border-radius: 16px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 183, 197, 0.55);
+      flex-shrink: 0;
+    }
+
+    .player-info { flex: 1; min-width: 0; }
+    .player-title { font-weight: 700; font-size: 1.05rem; color: var(--pastel-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-lyric { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.15rem; color: var(--champagne); margin: 2px 0 8px; }
+    .progress-track { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.14); border-radius: 10px; overflow: hidden; }
+    .progress-fill { width: 38%; height: 100%; background: linear-gradient(90deg, #ffb7c5, #f5d7b8); animation: pulseBar 4s ease-in-out infinite alternate; }
+    @keyframes pulseBar { 0% { width: 22%; } 100% { width: 88%; } }
+
+    .yt-pill {
+      background: linear-gradient(135deg, rgba(255, 183, 197, 0.25), rgba(245, 215, 184, 0.18));
+      color: var(--pastel-light);
+      border: 1px solid rgba(255, 183, 197, 0.5);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .envelopes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .envelope-card {
+      background: var(--bg-surface);
+      border: 1px solid rgba(255, 183, 197, 0.32);
+      border-radius: 22px;
+      padding: 1.7rem 1.1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .envelope-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--pastel-pink);
+    }
+    .special-env {
+      background: linear-gradient(145deg, rgba(50, 29, 46, 0.9), rgba(26, 20, 31, 0.94));
+      border-color: rgba(245, 215, 184, 0.55);
+    }
+    .env-icon { font-size: 2.2rem; margin-bottom: 0.7rem; }
+    .envelope-card h3 { font-size: 1rem; font-weight: 600; color: #fff; }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 5, 10, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 600;
+      padding: 1rem;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal.active { display: flex; }
+
+    .paper {
+      background: var(--paper);
+      color: var(--ink);
+      width: 100%;
+      max-width: 490px;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 24px;
+      padding: 2.2rem 1.8rem;
+      position: relative;
+      border-top: 8px solid var(--pastel-pink);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .wax-seal {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #ffb7c5, #f497b6);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.15rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .close-btn {
+      position: sticky;
+      float: right;
+      top: 0;
+      background: #fce7f3;
+      color: #831843;
+      border: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      font-weight: bold;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .paper h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #9d174d;
+      margin-bottom: 1.25rem;
+      padding-right: 38px;
+    }
+
+    .letter-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      font-size: 1rem;
+      line-height: 1.85;
+      word-break: break-word;
+      overflow-wrap: break-word;
+      color: #37252e;
+      min-height: 140px;
+    }
+
+    .letter-text p {
+      margin: 0;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(157, 23, 77, 0.08);
+    }
+
+    .letter-text p:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .letter-sign {
+      margin-top: 1.8rem;
+      padding-top: 0.9rem;
+      border-top: 1px dashed rgba(157, 23, 77, 0.25);
+      font-family: 'Caveat', cursive;
+      font-size: 1.6rem;
+      text-align: right;
+      color: #9d174d;
+    }
+
+    .timeline { position: relative; padding-left: 26px; border-left: 2px solid rgba(255, 183, 197, 0.4); display: flex; flex-direction: column; gap: 18px; }
+    .timeline-item { background: var(--bg-surface); border: 1px solid rgba(255, 183, 197, 0.28); border-radius: 20px; padding: 1.25rem 1.3rem; position: relative; opacity: 0; transform: translateY(22px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .timeline-item.visible { opacity: 1; transform: translateY(0); }
+    .timeline-item::before { content: "💖"; position: absolute; left: -38px; top: 15px; font-size: 1rem; background: var(--bg-deep); padding: 2px; border-radius: 50%; }
+    .timeline-month { font-size: 0.88rem; font-weight: 700; letter-spacing: 0.6px; color: var(--pastel-pink); margin-bottom: 3px; }
+    .timeline-item h4 { font-family: 'Cormorant Garamond', serif; font-size: 1.45rem; color: #fff; margin-bottom: 5px; }
+    .timeline-item p { font-size: 0.96rem; color: var(--text-soft); font-weight: 400; }
+
+    .gallery-carousel { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 16px; scrollbar-width: none; }
+    .gallery-carousel::-webkit-scrollbar { display: none; }
+    .polaroid-wrapper { flex: 0 0 260px; height: 335px; perspective: 1000px; scroll-snap-align: center; cursor: pointer; }
+    .polaroid-inner { width: 100%; height: 100%; position: relative; transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+    .polaroid-wrapper.flipped .polaroid-inner { transform: rotateY(180deg); }
+    .polaroid-front, .polaroid-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px; padding: 12px 12px 42px 12px; background: #fff9fb; color: #2b1d24; box-shadow: 0 14px 32px rgba(0, 0, 0, 0.48); }
+    .polaroid-front img { width: 100%; height: 245px; object-fit: cover; border-radius: 12px; display: block; }
+    .polaroid-caption { font-family: 'Caveat', cursive; font-size: 1.55rem; text-align: center; margin-top: 8px; color: #831843; }
+    .polaroid-back { transform: rotateY(180deg); background: linear-gradient(145deg, #fff0f5, #ffe4ec); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 1.6rem; border: 2px dashed var(--pastel-pink); }
+    .polaroid-back p { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.4rem; font-weight: 600; color: #831843; }
+
+    .card-box { background: var(--bg-surface); border: 1px solid rgba(255, 183, 197, 0.3); backdrop-filter: blur(12px); border-radius: 24px; padding: 1.7rem; margin-bottom: 1.5rem; box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35); }
+    .card-box h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; color: var(--pastel-light); margin-bottom: 1rem; }
+
+    .scratch-box { position: relative; width: 100%; height: 140px; border-radius: 18px; overflow: hidden; background: linear-gradient(135deg, #2c1625, #471d35); border: 1px solid rgba(255, 183, 197, 0.5); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.2rem; }
+    .scratch-prize { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 700; color: var(--pastel-light); }
+    .scratch-sub { font-size: 0.95rem; color: var(--champagne); margin-top: 5px; }
+    #scratchCanvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+    .jar-note { background: rgba(255, 183, 197, 0.12); border: 1px dashed rgba(255, 183, 197, 0.55); border-radius: 16px; padding: 1.2rem; text-align: center; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.4rem; color: var(--pastel-light); margin-bottom: 1.1rem; min-height: 74px; display: flex; align-items: center; justify-content: center; }
+
+    .quiz-q { font-weight: 600; margin-bottom: 1rem; font-size: 1.05rem; color: #fff; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 10px; }
+    .opt-btn { background: rgba(255, 183, 197, 0.08); border: 1px solid rgba(255, 183, 197, 0.28); color: var(--text-main); padding: 13px 16px; border-radius: 14px; text-align: left; font-size: 0.96rem; cursor: pointer; }
+    .opt-btn:hover { background: rgba(255, 183, 197, 0.2); border-color: var(--pastel-pink); }
+    .quiz-res { text-align: center; padding: 1rem 0; }
+    .hidden { display: none !important; }
+
+    .roulette-display { background: rgba(11, 9, 14, 0.6); border: 1px dashed rgba(255, 183, 197, 0.5); padding: 1.2rem; border-radius: 16px; text-align: center; font-weight: 600; font-size: 1.02rem; color: var(--pastel-light); margin-bottom: 1.1rem; min-height: 66px; display: flex; align-items: center; justify-content: center; }
+    .action-btn { width: 100%; background: linear-gradient(135deg, #ffb7c5 0%, #f497b6 50%, #f5d7b8 100%); color: #24111a; border: none; padding: 14px; border-radius: 14px; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 8px 22px rgba(255, 183, 197, 0.3); }
+
+    .coupons-list { display: flex; flex-direction: column; gap: 12px; }
+    .coupon { display: flex; justify-content: space-between; align-items: center; background: rgba(255, 183, 197, 0.07); border: 1px dashed rgba(255, 183, 197, 0.5); padding: 15px 16px; border-radius: 16px; gap: 12px; }
+    .coupon-info h4 { font-size: 1.02rem; color: var(--pastel-pink); margin-bottom: 2px; }
+    .coupon-info p { font-size: 0.9rem; color: var(--text-soft); }
+    .redeem-btn { background: var(--pastel-pink); color: #24111a; border: none; padding: 10px 16px; border-radius: 12px; font-weight: 700; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+    .redeem-btn.used { background: #3b2d35; color: #a38f99; }
+
+    footer { text-align: center; padding: 2.2rem 1rem; color: var(--pastel-light); font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 1.25rem; }
+  </style>
+</head>
+<body>
+  <canvas id="particlesCanvas"></canvas>
+  <div class="lock-screen" id="lockScreen">
+    <div class="lock-card" id="lockCard">
+      <div class="lock-icon">🔒</div>
+      <h2>Cápsula Secreta</h2>
+      <p>Nuestra fecha especial ✨</p>
+      <input type="password" id="passInput" class="pass-input" maxlength="6" placeholder="••••••" inputmode="numeric" />
+      <button class="unlock-btn" id="unlockBtn">Desbloquear Recuerdo ✨</button>
+      <div class="error-msg" id="errorMsg"></div>
+    </div>
+  </div>
+
+  <button class="floating-miss-btn" id="missBtn">💖 Te extraño</button>
+
+  <div class="main-wrapper">
+    <header class="hero">
+      <div class="badge">✨ 5 Meses Juntos • 04.07.2026 ✨</div>
+      <h1>Para mi <span class="highlight">Morenita Bonita</span></h1>
+      <p class="subtitle">Cinco meses sumando sonrisas, abrazos y momentos que guardo en lo más bonito de mi corazón 💖</p>
+
+      <div class="countdown-box">
+        <div class="time-unit"><span id="days">00</span><div class="unit-label">Días</div></div>
+        <div class="time-unit"><span id="hours">00</span><div class="unit-label">Horas</div></div>
+        <div class="time-unit"><span id="minutes">00</span><div class="unit-label">Min</div></div>
+        <div class="time-unit"><span id="seconds">00</span><div class="unit-label">Seg</div></div>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="section" style="margin-top: 1.2rem;">
+        <h2 class="section-title">🌼 Tus Flores Nocturnas</h2>
+
+        <div class="garden-stage garden-waiting" id="gardenStage">
+          <button class="garden-toggle-btn" id="gardenToggleBtn">Pantalla completa ⛶</button>
+          <div class="night"></div>
+          <div class="flowers">
+            <div class="flower flower--1">
+              <div class="flower__leafs flower__leafs--1">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+                <div class="flower__leaf flower__leaf--4"></div>
+                <div class="flower__white-circle"></div>
+                <div class="flower__light flower__light--1"></div>
+                <div class="flower__light flower__light--2"></div>
+                <div class="flower__light flower__light--3"></div>
+                <div class="flower__light flower__light--4"></div>
+                <div class="flower__light flower__light--5"></div>
+                <div class="flower__light flower__light--6"></div>
+                <div class="flower__light flower__light--7"></div>
+                <div class="flower__light flower__light--8"></div>
+              </div>
+              <div class="flower__line">
+                <div class="flower__line__leaf flower__line__leaf--1"></div>
+                <div class="flower__line__leaf flower__line__leaf--2"></div>
+                <div class="flower__line__leaf flower__line__leaf--3"></div>
+                <div class="flower__line__leaf flower__line__leaf--4"></div>
+                <div class="flower__line__leaf flower__line__leaf--5"></div>
+                <div class="flower__line__leaf flower__line__leaf--6"></div>
+              </div>
+            </div>
+
+            <div class="flower flower--2">
+              <div class="flower__leafs flower__leafs--2">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+                <div class="flower__leaf flower__leaf--4"></div>
+                <div class="flower__white-circle"></div>
+                <div class="flower__light flower__light--1"></div>
+                <div class="flower__light flower__light--2"></div>
+                <div class="flower__light flower__light--3"></div>
+                <div class="flower__light flower__light--4"></div>
+                <div class="flower__light flower__light--5"></div>
+                <div class="flower__light flower__light--6"></div>
+                <div class="flower__light flower__light--7"></div>
+                <div class="flower__light flower__light--8"></div>
+              </div>
+              <div class="flower__line">
+                <div class="flower__line__leaf flower__line__leaf--1"></div>
+                <div class="flower__line__leaf flower__line__leaf--2"></div>
+                <div class="flower__line__leaf flower__line__leaf--3"></div>
+                <div class="flower__line__leaf flower__line__leaf--4"></div>
+              </div>
+            </div>
+
+            <div class="flower flower--3">
+              <div class="flower__leafs flower__leafs--3">
+                <div class="flower__leaf flower__leaf--1"></div>
+                <div class="flower__leaf flower__leaf--2"></div>
+                <div class="flower__leaf flower__leaf--3"></div>
+                <div class="flower__leaf flower__leaf--4"></div>
+                <div class="flower__white-circle"></div>
+                <div class="flower__light flower__light--1"></div>
+                <div class="flower__light flower__light--2"></div>
+                <div class="flower__light flower__light--3"></div>
+                <div class="flower__light flower__light--4"></div>
+                <div class="flower__light flower__light--5"></div>
+                <div class="flower__light flower__light--6"></div>
+                <div class="flower__light flower__light--7"></div>
+                <div class="flower__light flower__light--8"></div>
+              </div>
+              <div class="flower__line">
+                <div class="flower__line__leaf flower__line__leaf--1"></div>
+                <div class="flower__line__leaf flower__line__leaf--2"></div>
+                <div class="flower__line__leaf flower__line__leaf--3"></div>
+                <div class="flower__line__leaf flower__line__leaf--4"></div>
+              </div>
+            </div>
+
+            <div class="grow-ans" style="--d:0.9s">
+              <div class="flower__g-long">
+                <div class="flower__g-long__top"></div>
+                <div class="flower__g-long__bottom"></div>
+              </div>
+            </div>
+
+            <div class="growing-grass">
+              <div class="flower__grass flower__grass--1">
+                <div class="flower__grass--top"></div>
+                <div class="flower__grass--bottom"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--1"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--2"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--3"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--4"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--5"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--6"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--7"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--8"></div>
+                <div class="flower__grass__overlay"></div>
+              </div>
+            </div>
+
+            <div class="growing-grass">
+              <div class="flower__grass flower__grass--2">
+                <div class="flower__grass--top"></div>
+                <div class="flower__grass--bottom"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--1"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--2"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--3"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--4"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--5"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--6"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--7"></div>
+                <div class="flower__grass__leaf flower__grass__leaf--8"></div>
+                <div class="flower__grass__overlay"></div>
+              </div>
+            </div>
+
+            <div class="grow-ans" style="--d:1.2s"><div class="flower__g-right flower__g-right--1"><div class="leaf"></div></div></div>
+            <div class="grow-ans" style="--d:1.4s"><div class="flower__g-right flower__g-right--2"><div class="leaf"></div></div></div>
+
+            <div class="grow-ans" style="--d:1.4s">
+              <div class="flower__g-front">
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--1"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--2"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--3"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--4"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--5"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--6"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--7"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__leaf-wrapper flower__g-front__leaf-wrapper--8"><div class="flower__g-front__leaf"></div></div>
+                <div class="flower__g-front__line"></div>
+              </div>
+            </div>
+
+            <div class="grow-ans" style="--d:1.6s">
+              <div class="flower__g-fr">
+                <div class="leaf"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--1"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--2"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--3"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--4"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--5"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--6"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--7"></div>
+                <div class="flower__g-fr__leaf flower__g-fr__leaf--8"></div>
+              </div>
+            </div>
+
+            <div class="long-g long-g--0">
+              <div class="grow-ans" style="--d:1.5s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:1.1s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:1.7s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:1.8s"><div class="leaf leaf--3"></div></div>
+            </div>
+            <div class="long-g long-g--1">
+              <div class="grow-ans" style="--d:1.8s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:1.9s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:2.0s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:2.1s"><div class="leaf leaf--3"></div></div>
+            </div>
+            <div class="long-g long-g--2">
+              <div class="grow-ans" style="--d:2.0s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:2.1s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:2.2s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:2.3s"><div class="leaf leaf--3"></div></div>
+            </div>
+            <div class="long-g long-g--3">
+              <div class="grow-ans" style="--d:2.0s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:2.1s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:1.5s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:1.8s"><div class="leaf leaf--3"></div></div>
+            </div>
+            <div class="long-g long-g--4">
+              <div class="grow-ans" style="--d:2.0s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:2.1s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:1.5s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:1.8s"><div class="leaf leaf--3"></div></div>
+            </div>
+            <div class="long-g long-g--5">
+              <div class="grow-ans" style="--d:2.0s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:2.1s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:1.5s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:1.8s"><div class="leaf leaf--3"></div></div>
+            </div>
+            <div class="long-g long-g--6">
+              <div class="grow-ans" style="--d:2.1s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:2.2s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:2.3s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:2.4s"><div class="leaf leaf--3"></div></div>
+            </div>
+            <div class="long-g long-g--7">
+              <div class="grow-ans" style="--d:1.5s"><div class="leaf leaf--0"></div></div>
+              <div class="grow-ans" style="--d:1.6s"><div class="leaf leaf--1"></div></div>
+              <div class="grow-ans" style="--d:1.75s"><div class="leaf leaf--2"></div></div>
+              <div class="grow-ans" style="--d:1.8s"><div class="leaf leaf--3"></div></div>
+            </div>
+          </div>
+          <div class="message">Para mi Carmen 💛</div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="player-card">
+          <img src="https://i.postimg.cc/ZYfRChKr/Whats-App-Image-2026-08-25-at-8-39-52-AM-(8).jpg" alt="Portada" class="player-cover" />
+          <div class="player-info">
+            <div class="player-title">Can't Help Falling in Love</div>
+            <div class="player-lyric">"Take my hand, take my whole life too..."</div>
+            <div class="progress-track"><div class="progress-fill"></div></div>
+          </div>
+          <a class="yt-pill" href="https://www.youtube.com/results?search_query=Can%27t+Help+Falling+in+Love" target="_blank" rel="noopener">Escuchar ▶</a>
+        </div>
+      </section>
+      <section class="section">
+        <h2 class="section-title">💌 Cartas Para Ti</h2>
+
+        <div class="envelopes-grid">
+          <div class="envelope-card" data-letter="0">
+            <div class="env-icon">🌙</div>
+            <h3>Ábreme si me extrañas</h3>
+          </div>
+
+          <div class="envelope-card" data-letter="1">
+            <div class="env-icon">🌧️</div>
+            <h3>Ábreme si tuviste un mal día</h3>
+          </div>
+
+          <div class="envelope-card" data-letter="2">
+            <div class="env-icon">🌸</div>
+            <h3>Ábreme cuando quieras sonreír</h3>
+          </div>
+
+          <div class="envelope-card special-env" data-letter="3">
+            <div class="env-icon">💖</div>
+            <h3>Carta de nuestros 5 meses</h3>
+          </div>
+        </div>
+      </section>
+
+      <div class="modal" id="letterModal">
+        <div class="modal-content paper">
+          <button class="close-btn" id="closeModalBtn">✕</button>
+          <div class="wax-seal">❤</div>
+          <h3 id="letterTitle"></h3>
+          <div id="letterBody" class="letter-text"></div>
+          <div class="letter-sign">Con todo mi amor,<br><strong>Tu persona favorita 💖</strong></div>
+        </div>
+      </div>
+
+      <section class="section">
+        <h2 class="section-title">✨ Nuestro Camino de 5 Meses</h2>
+
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-month">Mes 1 • Julio 2026</div>
+            <h4>El inicio de todo</h4>
+            <p>Aquel 4 de julio empezó nuestra historia y cada salida en parque se volvió inolvidable.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-month">Mes 2 • Agosto 2026</div>
+            <h4>Más cómplices que nunca</h4>
+            <p>Risas, tardes especiales y momentos que confirmaron lo bien que estamos juntos.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-month">Mes 3 • Septiembre 2026</div>
+            <h4>Planes que nunca fallan</h4>
+            <p>Entre comida en casa, paseos y pláticas largas, cada día contigo se siente distinto.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-month">Mes 4 • Octubre 2026</div>
+            <h4>Aventuras y antojos</h4>
+            <p>Las ferias, nuestro clásico "corre, no pagamos" y seguir admirando tu sonrisa.</p>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-month">Mes 5 • Noviembre 2026</div>
+            <h4>Cinco meses contigo, mi Carmín</h4>
+            <p>Hoy celebro tus ojos cafés, tu voz, tus manos y el calor de tus abrazos.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">📸 Nuestros Recuerdos</h2>
+
+        <div class="gallery-carousel" id="galleryContainer"></div>
+      </section>
+
+      <section class="section">
+        <h2 class="section-title">🎲 Dinámicas Para Nosotros</h2>
+
+        <div class="card-box">
+          <h3>✨ Rasca y Gana Secreto</h3>
+          <div class="scratch-box">
+            <div class="scratch-prize">Vale Extra: ¡Sesión de Fotos en el Parque Ecológico!</div>
+            <div class="scratch-sub">Tú y yo, buenas poses, risas y recuerdos bonitos juntos 💖</div>
+            <canvas id="scratchCanvas"></canvas>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3>💖 Razones Por Las Que Me Encantas</h3>
+          <div class="jar-note" id="jarNote">✨</div>
+          <button class="action-btn" id="jarBtn">Ver otra razón 💖</button>
+        </div>
+
+        <div class="card-box">
+          <h3>🧠 ¿Qué tanto nos conocemos?</h3>
+          <div id="quizContainer">
+            <div id="quizQuestion" class="quiz-q"></div>
+            <div id="quizOptions" class="quiz-opts"></div>
+          </div>
+          <div id="quizResult" class="quiz-res hidden"></div>
+        </div>
+        <div class="card-box">
+          <h3>🎡 Ruleta de Próxima Cita</h3>
+          <div class="roulette-display" id="dateDisplay">✨</div>
+          <button class="action-btn" id="spinBtn">Girar Plan 🎡</button>
+        </div>
+        <div class="card-box">
+          <h3>🎟️ Tu Cuponera de 5 Meses</h3>
+          <div class="coupons-list" id="couponsContainer"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Hecho con todo mi cariño para mi Carmín • 2026 💖</p>
+    </footer>
+  </div>
+
+  <script>
+    const PASS_SECRETA = "040726";
+    const TU_NUMERO = "522227418711";
+    const gardenStage = document.getElementById("gardenStage");
+    const gardenToggleBtn = document.getElementById("gardenToggleBtn");
+    let bloomTimer = null;
+
+    function triggerGardenAfterDelay(delayMs = 5000) {
+      clearTimeout(bloomTimer);
+      gardenStage.classList.add("garden-waiting");
+
+      bloomTimer = setTimeout(function() {
+        const animatedEls = gardenStage.querySelectorAll("*");
+        animatedEls.forEach(function(el) {
+          el.style.animationName = "none";
+        });
+        void gardenStage.offsetWidth;
+        animatedEls.forEach(function(el) {
+          el.style.animationName = "";
+        });
+        gardenStage.classList.remove("garden-waiting");
+      }, delayMs);
+    }
+
+    window.addEventListener("load", function() {
+      triggerGardenAfterDelay(5000);
+    });
+
+    gardenToggleBtn.addEventListener("click", function() {
+      gardenStage.classList.toggle("fullscreen-mode");
+      gardenToggleBtn.innerText = gardenStage.classList.contains("fullscreen-mode")
+        ? "Salir ✕"
+        : "Pantalla completa ⛶";
+    });
+    const lockScreen = document.getElementById("lockScreen");
+    const lockCard = document.getElementById("lockCard");
+    const passInput = document.getElementById("passInput");
+    const unlockBtn = document.getElementById("unlockBtn");
+    const errorMsg = document.getElementById("errorMsg");
+
+    function checkPassword() {
+      if (passInput.value.trim() === PASS_SECRETA) {
+        lockScreen.classList.add("unlocked");
+        burstHearts(35);
+        triggerGardenAfterDelay(5000);
+      } else {
+        errorMsg.innerText = "Esa no es nuestra fecha especial, inténtalo de nuevo 💖";
+        lockCard.classList.remove("shake");
+        void lockCard.offsetWidth;
+        lockCard.classList.add("shake");
+        passInput.value = "";
+      }
+    }
+
+    unlockBtn.addEventListener("click", checkPassword);
+    passInput.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkPassword();
+    });
+    document.getElementById("missBtn").addEventListener("click", function() {
+      if (navigator.vibrate) navigator.vibrate([100, 60, 120]);
+      burstHearts(25);
+      const msg = encodeURIComponent("¡Te extraño ahorita mismo, mi amor! 💖✨");
+      window.open("https://wa.me/" + TU_NUMERO + "?text=" + msg, "_blank");
+    });
+    const canvas = document.getElementById("particlesCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 45; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: -Math.random() * 0.4 - 0.1,
+        alpha: Math.random() * 0.6 + 0.2,
+        isHeart: false
+      });
+    }
+
+    function burstHearts(amount) {
+      for (let i = 0; i < amount; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: canvas.height + 20,
+          r: Math.random() * 10 + 12,
+          vx: (Math.random() - 0.5) * 2.5,
+          vy: -Math.random() * 4 - 2,
+          alpha: 1,
+          isHeart: true
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        let p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.isHeart) {
+          p.alpha -= 0.008;
+          ctx.font = p.r + "px 'Segoe UI Emoji', 'Apple Color Emoji', sans-serif";
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.fillText("💖", p.x, p.y);
+          if (p.alpha <= 0) particles.splice(i, 1);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 183, 197," + p.alpha + ")";
+          ctx.fill();
+          if (p.y < 0) p.y = canvas.height;
+          if (p.x < 0) p.x = canvas.width;
+          if (p.x > canvas.width) p.x = 0;
+        }
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+    const startDate = new Date("2026-07-04T00:00:00").getTime();
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = Math.max(0, now - startDate);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / 1000 / 60) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("days").innerText = days;
+      document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+      document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+      document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+    const letters = [
+      {
+        title: "Ábreme si me extrañas 🌙",
+        paragraphs: [
+          "Mi niña bonita, si abriste este sobre es porque ahorita mismo quisieras que estuviéramos juntos, y créeme que yo estoy pensando exactamente lo mismo.",
+          "Extraño tenerte cerca, tomar tus manos, ver esos ojos color café que tanto me encantan y sentir ese calor tan bonito que me das cada vez que me abrazas.",
+          "Cierra los ojos un segundo, imagina que te doy un abrazo bien fuerte y recuerda que muy pronto nos volvemos a ver, mi Carmín."
+        ]
+      },
+      {
+        title: "Ábreme si tuviste un mal día 🌧️",
+        paragraphs: [
+          "Mi niña hermosa, respira hondo. No tienes que cargar con todo tú sola, aquí estoy yo para escucharte, consentirte y hacerte reír.",
+          "Admiro muchísimo tu forma de ser y esa sonrisa tuya que ilumina todo incluso cuando el día está pesado.",
+          "Si quieres, vamos por unas papas o una pizza de pepperoni y nos olvidamos de todo lo malo. Te quiero muchísimo."
+        ]
+      },
+      {
+        title: "Ábreme cuando quieras sonreír 🌸",
+        paragraphs: [
+          "Hola, mi morenita bonita. Espero sacarte una sonrisa de esas que tanto me gustan.",
+          "Me encanta acordarme de las ferias, de nuestro clásico \"corre, no pagamos\", de comer una Maruchan en la casa o caminar por el Parque Ecológico contigo.",
+          "Nunca dejes de sonreír, porque tu sonrisa es mi vista favorita."
+        ]
+      },
+      {
+        title: "Nuestros 5 Meses Juntos 💖",
+        paragraphs: [
+          "Mi Carmín, mi niña bonita: ya son 5 meses desde aquel 4 de julio de 2026 en que empezó nuestra historia.",
+          "Admiro tu belleza, tus ojos cafés, tus manos, tu voz y el calor tan bonito que me das al abrazarme.",
+          "Gracias por estos 5 meses de risas y complicidad. Vamos por muchos meses más, mi niña hermosa."
+        ]
+      }
+    ];
+
+    const modal = document.getElementById("letterModal");
+    const paperEl = modal.querySelector(".paper");
+    const letterBodyEl = document.getElementById("letterBody");
+    let typingTimer = null;
+
+    function typeParagraphs(paragraphs, container) {
+      clearInterval(typingTimer);
+      container.innerHTML = "";
+
+      let pIndex = 0;
+      let charIndex = 0;
+      let currentP = document.createElement("p");
+      container.appendChild(currentP);
+
+      typingTimer = setInterval(function() {
+        const currentText = paragraphs[pIndex];
+        currentP.textContent += currentText.charAt(charIndex);
+        charIndex++;
+
+        if (charIndex >= currentText.length) {
+          pIndex++;
+          charIndex = 0;
+
+          if (pIndex >= paragraphs.length) {
+            clearInterval(typingTimer);
+            return;
+          }
+
+          currentP = document.createElement("p");
+          container.appendChild(currentP);
+        }
+      }, 22);
+    }
+    document.querySelectorAll(".envelope-card").forEach(function(card) {
+      card.addEventListener("click", function() {
+        const idx = parseInt(this.getAttribute("data-letter"), 10);
+        document.getElementById("letterTitle").innerText = letters[idx].title;
+        paperEl.scrollTop = 0;
+        modal.classList.add("active");
+        burstHearts(18);
+        typeParagraphs(letters[idx].paragraphs, letterBodyEl);
+      });
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", function() {
+      clearInterval(typingTimer);
+      modal.classList.remove("active");
+    });
+
+    modal.addEventListener("click", function(e) {
+      if (e.target === modal) {
+        clearInterval(typingTimer);
+        modal.classList.remove("active");
+      }
+    });
+    const timelineItems = document.querySelectorAll(".timeline-item");
+    function revealTimeline() {
+      const triggerBottom = window.innerHeight * 0.9;
+      timelineItems.forEach(function(item) {
+        const top = item.getBoundingClientRect().top;
+        if (top < triggerBottom) {
+          item.classList.add("visible");
+        }
+      });
+    }
+    window.addEventListener("scroll", revealTimeline);
+    setTimeout(revealTimeline, 400);
+    const photos = [
+      { url: "https://i.postimg.cc/ZYfRChKr/Whats-App-Image-2026-08-25-at-8-39-52-AM-(8).jpg", caption: "Mi sonrisa favorita ✨", backText: "Cada momento contigo se queda guardado como mi recuerdo favorito." },
+      { url: "https://i.postimg.cc/gjRcfynx/Whats-App-Image-2026-11-28-at-10-12-43-PM.jpg", caption: "Mi niña bonita 💖", backText: "Esos ojos color café que me tienen completamente enamorado." },
+      { url: "https://i.postimg.cc/8cWkqdjz/Whats-App-Image-2026-11-28-at-10-12-43-PM-(2).jpg", caption: "Cómplices siempre 🎡", backText: "De ferias, risas y nuestro clásico: ¡corre, no pagamos!" },
+      { url: "https://i.postimg.cc/QC5NRgHM/Whats-App-Image-2026-11-28-at-10-12-43-PM-(3).jpg", caption: "Contigo todo es mejor 🌙", backText: "No importa el lugar, si estoy tomando tu mano ya es el mejor plan." },
+      { url: "https://i.postimg.cc/C5DMWCz5/Whats-App-Image-2026-11-28-at-10-12-43-PM-(4).jpg", caption: "Mi Carmín 💖", backText: "El calor de tus abrazos es mi lugar seguro en el mundo." },
+      { url: "https://i.postimg.cc/x8HjWGcC/Whats-App-Image-2026-11-28-at-10-12-43-PM-(5).jpg", caption: "Momentos únicos 📸", backText: "5 meses sumando historias que nunca me cansaré de recordar." },
+      { url: "https://i.postimg.cc/nz9nDKY8/Whats-App-Image-2026-11-28-at-10-12-42-PM.jpg", caption: "Mi niña hermosa 🌸", backText: "Admiro tu belleza, tu voz y esa forma tan linda en la que me miras." },
+      { url: "https://i.postimg.cc/MTfzQ00h/Whats-App-Image-2026-11-28-at-10-12-43-PM-(1).jpg", caption: "Por muchos meses más 🥂", backText: "Desde el 4 de julio hasta donde la vida nos lleve juntos." }
+    ];
+
+    const galleryContainer = document.getElementById("galleryContainer");
+    photos.forEach(function(photo) {
+      const card = document.createElement("div");
+      card.className = "polaroid-wrapper";
+      card.innerHTML = `
+        <div class="polaroid-inner">
+          <div class="polaroid-front">
+            <img src="${photo.url}" alt="Recuerdo">
+            <div class="polaroid-caption">${photo.caption}</div>
+          </div>
+          <div class="polaroid-back">
+            <p>"${photo.backText}"</p>
+          </div>
+        </div>
+      `;
+      card.addEventListener("click", function() { card.classList.toggle("flipped"); });
+      galleryContainer.appendChild(card);
+    });
+    const scratchCanvas = document.getElementById("scratchCanvas");
+    const sCtx = scratchCanvas.getContext("2d");
+    let isScratching = false;
+
+    function initScratch() {
+      const box = scratchCanvas.parentElement;
+      scratchCanvas.width = box.clientWidth;
+      scratchCanvas.height = box.clientHeight;
+      const grad = sCtx.createLinearGradient(0, 0, scratchCanvas.width, scratchCanvas.height);
+      grad.addColorStop(0, "#ffb7c5");
+      grad.addColorStop(1, "#f5d7b8");
+      sCtx.fillStyle = grad;
+      sCtx.fillRect(0, 0, scratchCanvas.width, scratchCanvas.height);
+      sCtx.fillStyle = "#2b1d24";
+      sCtx.font = "700 17px 'Plus Jakarta Sans', 'Segoe UI Emoji', sans-serif";
+      sCtx.textAlign = "center";
+      sCtx.fillText("✨ Rasca aquí ✨", scratchCanvas.width / 2, scratchCanvas.height / 2 + 6);
+    }
+    setTimeout(initScratch, 300);
+
+    function getPos(e) {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    function scratchMove(e) {
+      if (!isScratching) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      sCtx.globalCompositeOperation = "destination-out";
+      sCtx.beginPath();
+      sCtx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+      sCtx.fill();
+    }
+    scratchCanvas.addEventListener("mousedown", () => isScratching = true);
+    scratchCanvas.addEventListener("touchstart", () => isScratching = true, { passive: false });
+    window.addEventListener("mouseup", () => isScratching = false);
+    window.addEventListener("touchend", () => isScratching = false);
+    scratchCanvas.addEventListener("mousemove", scratchMove);
+    scratchCanvas.addEventListener("touchmove", scratchMove, { passive: false });
+    const reasons = [
+      "Por esos ojos color café que me atrapan cada vez que me miras.",
+      "Por el calor tan bonito que me das cada vez que me abrazas.",
+      "Por tu voz, tu risa y cómo haces que cualquier plan sea especial.",
+      "Por tomarme de la mano y hacerme sentir en casa contigo.",
+      "Por nuestras locuras en las ferias y nuestro clásico 'corre, no pagamos'.",
+      "Por ser mi morenita bonita y hacer estos 5 meses los mejores."
+    ];
+
+    document.getElementById("jarBtn").addEventListener("click", function() {
+      const pick = reasons[Math.floor(Math.random() * reasons.length)];
+      document.getElementById("jarNote").innerText = "“" + pick + "”";
+      burstHearts(10);
+    });
+    const quizData = [
+      { q: "1. ¿Dónde fue nuestra primera salida especial?", options: ["En el cine", "En un parque", "En un centro comercial", "En una cafetería"], correct: 1 },
+      { q: "2. ¿Qué fecha exacta empezó nuestra historia?", options: ["14 de junio de 2026", "4 de julio de 2026", "8 de agosto de 2026", "4 de agosto de 2026"], correct: 1 },
+      { q: "3. ¿Cuál de estos es nuestro plan favorito que nunca falla?", options: ["Comida en casa y Parque Ecológico", "Ir al museo", "Subir a la rueda de la fortuna", "Ir a jugar boliche"], correct: 0 },
+      { q: "4. ¿Qué canción define un momento súper especial nuestro?", options: ["Perfect - Ed Sheeran", "Can't Help Falling in Love", "Yellow - Coldplay", "Hasta la Raíz"], correct: 1 },
+      { q: "5. ¿Cuál es el combo de antojos clásico cuando estamos juntos?", options: ["Tacos y refresco", "Hamburguesa y malteada", "Maruchan, pizza de pepperoni y papas", "Alitas y boneles"], correct: 2 }
+    ];
+
+    let currentQ = 0;
+    let score = 0;
+
+    function loadQuiz() {
+      const qObj = quizData[currentQ];
+      document.getElementById("quizQuestion").innerText = qObj.q;
+      const optsDiv = document.getElementById("quizOptions");
+      optsDiv.innerHTML = "";
+      qObj.options.forEach(function(opt, idx) {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.innerText = opt;
+        btn.addEventListener("click", function() { checkAnswer(idx); });
+        optsDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected) {
+      if (selected === quizData[currentQ].correct) score++;
+      currentQ++;
+      if (currentQ < quizData.length) loadQuiz();
+      else showQuizResult();
+    }
+
+    function showQuizResult() {
+      document.getElementById("quizContainer").classList.add("hidden");
+      const resDiv = document.getElementById("quizResult");
+      resDiv.classList.remove("hidden");
+      if (score === 5) burstHearts(25);
+      let msg = score === 5 ? "¡5/5! Te sabes nuestra historia de memoria, mi niña bonita 😍" : "¡Sacaste " + score + "/5! Nada mal, mi Carmín, pero toca celebrarlo con una cita 💖";
+      resDiv.innerHTML = `<h4 style="font-size:1.2rem; color:#ffb7c5; margin-bottom:14px;">${msg}</h4>`;
+      const retryBtn = document.createElement("button");
+      retryBtn.className = "opt-btn";
+      retryBtn.style.textAlign = "center";
+      retryBtn.innerText = "Volver a jugar 🔄";
+      retryBtn.addEventListener("click", function() {
+        currentQ = 0;
+        score = 0;
+        document.getElementById("quizContainer").classList.remove("hidden");
+        resDiv.classList.add("hidden");
+        loadQuiz();
+      });
+      resDiv.appendChild(retryBtn);
+    }
+    loadQuiz();
+    const dateIdeas = [
+      "🍕 Noche de pizza de pepperoni y pelis juntos",
+      "🌳 Caminata y fotos en el Parque Ecológico",
+      "🎡 Escapada a una feria (sin aplicar el 'corre, no pagamos' 😂)",
+      "🍜 Tarde de Maruchan, papas y plática en casa",
+      "🤗 Sesión obligatoria de abrazos largos y música",
+      "🍦 Salir por un postre y caminar agarrados de la mano"
+    ];
+    document.getElementById("spinBtn").addEventListener("click", function() {
+      const display = document.getElementById("dateDisplay");
+      let count = 0;
+      const interval = setInterval(function() {
+        const rand = dateIdeas[Math.floor(Math.random() * dateIdeas.length)];
+        display.innerText = rand;
+        count++;
+        if (count > 12) clearInterval(interval);
+      }, 80);
+    });
+    const coupons = [
+      { title: "🍕 Vale por Comida Favorita", desc: "Válido por pizza de pepperoni, Maruchan o papas juntos." },
+      { title: "🤗 Vale por Abrazos Infinitos", desc: "Canjeable en cualquier momento que necesites mi calor." },
+      { title: "🌳 Vale por Tarde en el Parque", desc: "Un paseo tranquilo al Parque Ecológico o a la feria." },
+      { title: "👑 Vale por Tú Eliges el Plan", desc: "Hoy hacemos exactamente lo que mi niña hermosa diga." }
+    ];
+
+    const couponsContainer = document.getElementById("couponsContainer");
+    coupons.forEach(function(c) {
+      const div = document.createElement("div");
+      div.className = "coupon";
+      div.innerHTML = `<div class="coupon-info"><h4>${c.title}</h4><p>${c.desc}</p></div>`;
+      const btn = document.createElement("button");
+      btn.className = "redeem-btn";
+      btn.innerText = "Canjear ✨";
+      btn.addEventListener("click", function() {
+        btn.innerText = "Canjeado ✓";
+        btn.classList.add("used");
+        const text = encodeURIComponent("¡Hola amor! Quiero canjear mi cupón de nuestros 5 meses: " + c.title + " 💖");
+        window.open("https://wa.me/" + TU_NUMERO + "?text=" + text, "_blank");
+      });
+      div.appendChild(btn);
+      couponsContainer.appendChild(div);
+    });
+  </script>
+</body>
+</html>
